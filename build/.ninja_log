@@ -1,0 +1,25 @@
+# ninja log v7
+33	1953	7884045822918213	CMakeFiles/vpk_project.dir/src/rdp_simplifier.cpp.obj	15a558ad4429cb6b
+28	2081	7884045822863334	CMakeFiles/vpk_project.dir/src/trajectory_io.cpp.obj	cd8fa391f6f99243
+65	2093	7884045823243589	CMakeFiles/vpk_smoothing.dir/src/trajectory_io.cpp.obj	2c6e638c3ec89437
+71	2646	7884045823293574	CMakeFiles/vpk_smoothing.dir/src/bspline_smoother.cpp.obj	b5b7d574c7decd87
+22	4423	7884045822813323	CMakeFiles/vpk_project.dir/src/main.cpp.obj	b13f1a77bc07edba
+60	4110	7884045823184303	CMakeFiles/vpk_smoothing.dir/src/main_smoothing.cpp.obj	d408e07dc3f639b1
+4425	4627	7884045866769733	vpk_project.exe	be7bca505e8be552
+4110	4341	7884045863652188	vpk_smoothing.exe	b795c1dffcae8d19
+43	1963	7884045823021989	CMakeFiles/vpk_project.dir/src/constraints.cpp.obj	812fb4544168e214
+48	2126	7884045823072010	CMakeFiles/vpk_project.dir/src/rdp_simplifier_constrained.cpp.obj	68ac8e1dcb2495e7
+54	3036	7884045823128559	CMakeFiles/vpk_project.dir/src/bspline_smoother_constrained.cpp.obj	6e6fae7f9e366021
+38	2684	7884045822961979	CMakeFiles/vpk_project.dir/src/bspline_smoother.cpp.obj	a75a0d50c47f99d1
+29	1917	7884058682039454	CMakeFiles/vpk_project.dir/src/rdp_simplifier.cpp.obj	15a558ad4429cb6b
+25	2021	7884058681999433	CMakeFiles/vpk_project.dir/src/trajectory_io.cpp.obj	cd8fa391f6f99243
+61	2099	7884058682359525	CMakeFiles/vpk_smoothing.dir/src/trajectory_io.cpp.obj	2c6e638c3ec89437
+38	2112	7884058682129472	CMakeFiles/vpk_project.dir/src/constraints.cpp.obj	812fb4544168e214
+44	2135	7884058682179480	CMakeFiles/vpk_project.dir/src/rdp_simplifier_constrained.cpp.obj	68ac8e1dcb2495e7
+34	2725	7884058682089464	CMakeFiles/vpk_project.dir/src/bspline_smoother.cpp.obj	a75a0d50c47f99d1
+68	2751	7884058682429537	CMakeFiles/vpk_smoothing.dir/src/bspline_smoother.cpp.obj	b5b7d574c7decd87
+49	3253	7884058682239496	CMakeFiles/vpk_project.dir/src/bspline_smoother_constrained.cpp.obj	6e6fae7f9e366021
+54	4128	7884058682289504	CMakeFiles/vpk_smoothing.dir/src/main_smoothing.cpp.obj	d408e07dc3f639b1
+4128	4318	7884058723019760	vpk_smoothing.exe	b795c1dffcae8d19
+20	4344	7884058681939504	CMakeFiles/vpk_project.dir/src/main.cpp.obj	b13f1a77bc07edba
+4348	4560	7884058725216394	vpk_project.exe	be7bca505e8be552

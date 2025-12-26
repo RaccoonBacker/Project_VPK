@@ -1,0 +1,13 @@
+# Constraints file
+# Format: TYPE parameters
+
+FIXED 1 1
+FIXED 2 2
+FIXED 3 3
+FIXED 4 4
+FIXED 5 5
+X_GT 2
+Y_LT 13
+
+# Step size for inequalities
+STEP 0.1

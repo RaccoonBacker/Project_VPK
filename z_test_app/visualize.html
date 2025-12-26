@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VPK Project: RDP Algorithm Results</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .plot { margin: 20px 0; border: 1px solid #ddd; padding: 10px; }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>VPK Project: RDP Algorithm Visualization</h1>
+        <h2>Trajectory Simplification Results (ε=0.30)</h2>
+        
+        <div id="plot1" class="plot"></div>
+        
+        <div style="margin-top: 30px;">
+            <h3>Analysis:</h3>
+            <ul>
+                <li><strong>Original points:</strong> 15</li>
+                <li><strong>Simplified points:</strong> 5</li>
+                <li><strong>Compression:</strong> 66.7%</li>
+                <li><strong>Algorithm:</strong> Ramer-Douglas-Peucker (RDP)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Ваши данные из result_epsilon_30.txt
+        const simplifiedPoints = [
+            {x: 0.000000, y: 0.165079},
+            {x: 4.000000, y: 1.120152},
+            {x: 7.000000, y: -0.353666},
+            {x: 10.000000, y: -0.961620},
+            {x: 14.000000, y: 0.443089}
+        ];
+
+        // Тестовые данные (оригинальные)
+        const originalPoints = [
+            {x: 0.0, y: 0.0}, {x: 1.0, y: 0.5}, {x: 2.0, y: 0.0},
+            {x: 3.0, y: 1.0}, {x: 4.0, y: 0.0}, {x: 5.0, y: 0.5},
+            {x: 6.0, y: 0.0}, {x: 7.0, y: 0.8}, {x: 8.0, y: 0.0},
+            {x: 9.0, y: 0.3}, {x: 10.0, y: 0.0}, {x: 11.0, y: 1.2},
+            {x: 12.0, y: 0.0}, {x: 13.0, y: 0.4}, {x: 14.0, y: 0.0}
+        ];
+
+        // Подготовка данных для Plotly
+        const originalTrace = {
+            x: originalPoints.map(p => p.x),
+            y: originalPoints.map(p => p.y),
+            mode: 'lines+markers',
+            name: 'Original Trajectory (15 points)',
+            line: {color: 'rgba(100, 100, 200, 0.6)', width: 1},
+            marker: {size: 6, color: 'rgba(100, 100, 200, 0.8)'}
+        };
+
+        const simplifiedTrace = {
+            x: simplifiedPoints.map(p => p.x),
+            y: simplifiedPoints.map(p => p.y),
+            mode: 'lines+markers',
+            name: 'Simplified (RDP, ε=0.30, 5 points)',
+            line: {color: 'rgba(220, 50, 50, 1)', width: 3},
+            marker: {size: 12, color: 'rgba(220, 50, 50, 1)'}
+        };
+
+        // Конфигурация графика
+        const layout = {
+            title: 'Trajectory Simplification using RDP Algorithm',
+            xaxis: {title: 'X Coordinate', gridcolor: '#eee'},
+            yaxis: {title: 'Y Coordinate', gridcolor: '#eee'},
+            plot_bgcolor: '#f9f9f9',
+            showlegend: true,
+            legend: {x: 0.02, y: 0.98}
+        };
+
+        // Отображение графика
+        Plotly.newPlot('plot1', [originalTrace, simplifiedTrace], layout);
+
+        // Вывод статистики в консоль
+        console.log('VPK Project Analysis:');
+        console.log('Original points:', originalPoints.length);
+        console.log('Simplified points:', simplifiedPoints.length);
+        console.log('Compression:', ((originalPoints.length - simplifiedPoints.length) / originalPoints.length * 100).toFixed(1) + '%');
+    </script>
+</body>
+</html>

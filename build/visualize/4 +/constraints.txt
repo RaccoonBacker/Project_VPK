@@ -1,0 +1,8 @@
+# Constraints file
+# Format: TYPE parameters
+
+FIXED 22 3
+FIXED 28 2
+FIXED 11 1
+X_GT 0
+Y_GT 0

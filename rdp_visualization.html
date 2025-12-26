@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPK Project: Интерактивная визуализация RDP алгоритма</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+    
+    .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .header {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    h1 {
+        color: #2c3e50;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .file-upload-section {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 10px;
+        margin: 25px 0;
+        border: 2px dashed #dee2e6;
+        text-align: center;
+    }
+    
+    .upload-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+    
+    .upload-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+    
+    .upload-btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+    }
+    
+    .upload-btn.secondary {
+        background: #17a2b8;
+    }
+    
+    .upload-btn.secondary:hover {
+        background: #138496;
+    }
+    
+    .upload-btn.test {
+        background: #6c757d;
+    }
+    
+    .upload-btn.test:hover {
+        background: #5a6268;
+    }
+    
+    .file-input {
+        display: none;
+    }
+    
+    .upload-status {
+        margin-top: 20px;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+        border-left: 4px solid #17a2b8;
+    }
+    
+    .test-navigation {
+        display: none;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        margin: 30px 0;
+    }
+    
+    .nav-button {
+        background: white;
+        border: 2px solid #667eea;
+        color: #667eea;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        font-size: 1.5em;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+        user-select: none;
+    }
+    
+    .nav-button:hover {
+        background: #667eea;
+        color: white;
+        transform: scale(1.1);
+    }
+    
+    .nav-button:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .nav-button:disabled:hover {
+        background: white;
+        color: #667eea;
+    }
+    
+    .test-title {
+        background: white;
+        padding: 15px 40px;
+        border-radius: 50px;
+        font-size: 1.3em;
+        font-weight: bold;
+        color: #2c3e50;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        min-width: 300px;
+        text-align: center;
+    }
+    
+    .test-stats {
+        display: none;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .stat-badge {
+        background: #e8f4fc;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        color: #2c3e50;
+        border: 1px solid #3498db;
+    }
+    
+    .stat-badge.file {
+        background: #fff3cd;
+        border-color: #ffc107;
+    }
+    
+    .stat-badge.points {
+        background: #d4edda;
+        border-color: #28a745;
+    }
+    
+    .stat-badge.compression {
+        background: #d1ecf1;
+        border-color: #17a2b8;
+    }
+    
+    .content {
+        display: none;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .plot-container {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        position: relative;
+        min-height: 600px;
+    }
+    
+    .plot {
+        width: 100%;
+        height: 500px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .tests-list {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        max-height: 600px;
+        overflow-y: auto;
+    }
+    
+    .test-item {
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border-left: 4px solid #ddd;
+    }
+    
+    .test-item:hover {
+        background: #f8f9fa;
+        transform: translateX(5px);
+    }
+    
+    .test-item.active {
+        background: #e8f4fc;
+        border-left-color: #667eea;
+        font-weight: bold;
+    }
+    
+    .test-name {
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .test-meta {
+        font-size: 0.9em;
+        color: #7f8c8d;
+        display: flex;
+        justify-content: space-between;
+    }
+    
+    .comparison-grid {
+        display: none;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin: 30px 0;
+    }
+    
+    .comp-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .comp-value {
+        font-size: 2em;
+        font-weight: bold;
+        color: #2c3e50;
+        margin: 10px 0;
+    }
+    
+    .comp-delta {
+        font-size: 0.9em;
+        padding: 3px 10px;
+        border-radius: 10px;
+        display: inline-block;
+    }
+    
+    .delta-positive {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .delta-negative {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .file-list {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+    
+    .file-list h4 {
+        margin-bottom: 10px;
+        color: #2c3e50;
+    }
+    
+    .file-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .file-item:last-child {
+        border-bottom: none;
+    }
+    
+    .footer {
+        text-align: center;
+        margin-top: 40px;
+        color: white;
+        padding: 20px;
+        font-size: 0.9em;
+    }
+    
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: white;
+        padding: 15px 25px;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        z-index: 1000;
+        display: none;
+    }
+    
+    .notification.success {
+        border-left: 4px solid #28a745;
+    }
+    
+    .notification.error {
+        border-left: 4px solid #dc3545;
+    }
+    
+    .file-status {
+        font-size: 0.9em;
+        padding: 2px 8px;
+        border-radius: 4px;
+    }
+    
+    .status-waiting {
+        background: #e2e3e5;
+        color: #383d41;
+    }
+    
+    .status-loading {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+    
+    .status-success {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-error {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    /* Стили для управления траекториями */
+    .trajectory-controls {
+        margin-top: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .trajectory-toggle {
+        background: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        border: 2px solid #dee2e6;
+        transition: all 0.3s;
+        min-width: 180px;
+    }
+    
+    .trajectory-toggle:hover {
+        border-color: #3498db;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .trajectory-toggle label {
+        font-weight: 500;
+        color: #2c3e50;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+    }
+    
+    .trajectory-toggle input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    
+    .trajectory-toggle input[type="checkbox"]:checked + .color-indicator {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+    
+    .trajectory-toggle input[type="checkbox"]:not(:checked) + .color-indicator {
+        opacity: 0.5;
+    }
+    
+    .color-indicator {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+    
+    @media (max-width: 1200px) {
+        .content {
+            grid-template-columns: 1fr;
+        }
+        
+        .comparison-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .comparison-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .test-navigation {
+            flex-wrap: wrap;
+        }
+        
+        .test-title {
+            min-width: 200px;
+            order: -1;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .upload-buttons {
+            flex-direction: column;
+        }
+        
+        .upload-btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .trajectory-toggle {
+            min-width: 100%;
+            text-align: center;
+        }
+        
+        .trajectory-toggle label {
+            justify-content: center;
+        }
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>VPK Project: Интерактивная визуализация алгоритма RDP</h1>
+            <p style="color: #7f8c8d; margin-top: 10px;">
+                Сравнение результатов упрощения траекторий при различных значениями параметра ε
+            </p>
+            
+            <div class="file-upload-section">
+                <h3 style="color: #2c3e50; margin-bottom: 15px;">Загрузка файлов данных</h3>
+                <p style="color: #666; margin-bottom: 10px;">
+                    Загрузите исходные точки и результаты работы алгоритма RDP:
+                </p>
+                
+                <div class="upload-buttons">
+                    <button class="upload-btn" onclick="document.getElementById('originalFileInput').click()">
+                        📁 Загрузить test_trajectory.txt
+                    </button>
+                    <button class="upload-btn secondary" onclick="document.getElementById('resultsFileInput').click()">
+                        📂 Загрузить файлы results_epsilon_*.txt и SplB_epsilon_*.txt
+                    </button>
+                    <button class="upload-btn secondary" onclick="document.getElementById('constraintsFileInput').click()">
+                        📋 Загрузить constraints.txt
+                    </button>
+                    <button class="upload-btn test" onclick="loadSampleData()">
+                        🧪 Загрузить тестовые данные
+                    </button>
+                </div>
+                
+                <input type="file" id="originalFileInput" class="file-input" accept=".txt" 
+                       onchange="handleOriginalFileUpload(event)">
+                <input type="file" id="resultsFileInput" class="file-input" accept=".txt" multiple
+                       onchange="handleResultsFilesUpload(event)">
+                <input type="file" id="constraintsFileInput" class="file-input" accept=".txt" 
+                        onchange="handleConstraintsFileUpload(event)">
+                
+                <div class="upload-status" id="uploadStatus">
+                    <strong>Статус:</strong> Ожидание загрузки файлов...
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-navigation" style="display: none;" id="testNavigation">
+            <button class="nav-button" id="prevBtn" onclick="prevTest()">←</button>
+            
+            <div class="test-title" id="testTitle">
+                Выберите тест
+            </div>
+            
+            <button class="nav-button" id="nextBtn" onclick="nextTest()">→</button>
+        </div>
+        
+        <div class="test-stats" id="testStats" style="display: none;">
+            <div class="stat-badge">Загрузка...</div>
+        </div>
+        
+        <div class="content" id="contentSection" style="display: none;">
+            <div class="plot-container">
+                <div id="plot1" class="plot"></div>
+                
+                <!-- Блок управления видимостью траекторий -->
+                <div class="trajectory-controls">
+                    <h4 style="margin-bottom: 15px; color: #2c3e50; font-size: 1.1em;">Управление траекториями:</h4>
+                    
+                    <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">
+                        <!-- Исходная траектория (голубой) -->
+                        <div class="trajectory-toggle">
+                            <label>
+                                <input type="checkbox" id="toggleOriginal" checked>
+                                <span class="color-indicator" style="background: #3498db;"></span>
+                                <span>Исходная (голубой)</span>
+                            </label>
+                        </div>
+                        
+                        <!-- RDP траектория (зеленый) -->
+                        <div class="trajectory-toggle">
+                            <label>
+                                <input type="checkbox" id="toggleRDP" checked>
+                                <span class="color-indicator" style="background: #2ecc71;"></span>
+                                <span>RDP (зеленый)</span>
+                            </label>
+                        </div>
+                        
+                        <!-- Сглаженная траектория (желтый) -->
+                        <div class="trajectory-toggle">
+                            <label>
+                                <input type="checkbox" id="toggleSmoothed" checked>
+                                <span class="color-indicator" style="background: #f39c12;"></span>
+                                <span>Сглаженная (желтый)</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 10px; color: #666; font-size: 0.9em;">
+                        <em>Снимите галочку, чтобы скрыть траекторию</em>
+                    </div>
+                </div>
+                
+                <div id="plotStatus" style="text-align: center; margin-top: 20px; color: #666;">
+                    Загрузите данные для отображения
+                </div>
+                
+                <div class="debug-panel" id="debugPanel" style="display: none;">
+                    <div class="debug-header">
+                        <strong>Отладка</strong>
+                        <button class="debug-toggle" onclick="toggleDebug()">Скрыть</button>
+                    </div>
+                    <div id="debugContent"></div>
+                </div>
+            </div>
+            
+            <div class="tests-list">
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">Все тестовые файлы</h3>
+                <div id="testsContainer">
+                    <div style="text-align: center; padding: 20px; color: #666;">
+                        Загрузите данные для отображения списка
+                    </div>
+                </div>
+                
+                <div class="file-list">
+                    <h4>Статус файлов:</h4>
+                    <div class="file-item">
+                        <span>constraints.txt</span>
+                        <span id="constraintsStatus" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>test_trajectory.txt</span>
+                        <span id="fileOriginalStatus" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>result_epsilon_5.txt</span>
+                        <span id="file5Status" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>SplB_epsilon_5.txt</span>
+                        <span id="splb5Status" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>result_epsilon_10.txt</span>
+                        <span id="file10Status" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>SplB_epsilon_10.txt</span>
+                        <span id="splb10Status" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>result_epsilon_20.txt</span>
+                        <span id="file20Status" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>SplB_epsilon_20.txt</span>
+                        <span id="splb20Status" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>result_epsilon_30.txt</span>
+                        <span id="file30Status" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>SplB_epsilon_30.txt</span>
+                        <span id="splb30Status" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>result_epsilon_50.txt</span>
+                        <span id="file50Status" style="color: #666;">не загружен</span>
+                    </div>
+                    <div class="file-item">
+                        <span>SplB_epsilon_50.txt</span>
+                        <span id="splb50Status" style="color: #666;">не загружен</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="comparison-grid" id="comparisonGrid" style="display: none;">
+            <div class="comp-card">
+                <div>Исходных точек</div>
+                <div class="comp-value" id="originalPointsCount">0</div>
+                <div>Базовый вариант</div>
+            </div>
+            
+            <div class="comp-card">
+                <div>После упрощения</div>
+                <div class="comp-value" id="simplifiedPointsCount">0</div>
+                <div class="comp-delta" id="compressionRate">
+                    0% сжатия
+                </div>
+            </div>
+            
+            <div class="comp-card">
+                <div>Параметр ε</div>
+                <div class="comp-value" id="epsilonValue">0</div>
+                <div>Порог отклонения</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>ВПК Проект: "Разработка адаптивного алгоритма пост-обработки траекторий"</p>
+            <p>Южный федеральный университет | Все результаты сохранены в папке проекта</p>
+            <p style="margin-top: 10px; font-size: 0.8em;">
+                Используйте кнопки ← → для переключения между тестами или кликните на тест в списке
+            </p>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // КОНФИГУРАЦИЯ ПУТЕЙ
+        const ORIGINAL_DATA_PATH = "C:/Users/Dima/Desktop/ЮФУ/ВПК 17/Щеглов/ВПК_Проект/VPK_Project/data/test_trajectory.txt";
+        const RESULTS_FOLDER = "C:/Users/Dima/Desktop/ЮФУ/ВПК 17/Щеглов/ВПК_Project/visualize/";
+        
+        // Конфигурация файлов
+        const FILE_CONFIGS = [
+            { 
+                id: 'epsilon_5', 
+                name: 'result_epsilon_5.txt', 
+                smoothedName: 'SplB_epsilon_5.txt',
+                title: 'Тест: ε = 5.0', 
+                epsilon: 5.0, 
+                color: '#2ecc71',
+                smoothedColor: '#f39c12',
+                description: 'Консервативное упрощение'
+            },
+            { 
+                id: 'epsilon_10', 
+                name: 'result_epsilon_10.txt', 
+                smoothedName: 'SplB_epsilon_10.txt',
+                title: 'Тест: ε = 10.0', 
+                epsilon: 10.0, 
+                color: '#2ecc71',
+                smoothedColor: '#f39c12',
+                description: 'Умеренное упрощение'
+            },
+            { 
+                id: 'epsilon_20', 
+                name: 'result_epsilon_20.txt', 
+                smoothedName: 'SplB_epsilon_20.txt',
+                title: 'Тест: ε = 20.0', 
+                epsilon: 20.0, 
+                color: '#2ecc71',
+                smoothedColor: '#f39c12',
+                description: 'Агрессивное упрощение'
+            },
+            { 
+                id: 'epsilon_30', 
+                name: 'result_epsilon_30.txt', 
+                smoothedName: 'SplB_epsilon_30.txt',
+                title: 'Тест: ε = 30.0', 
+                epsilon: 30.0, 
+                color: '#2ecc71',
+                smoothedColor: '#f39c12',
+                description: 'Сильное упрощение'
+            },
+            { 
+                id: 'epsilon_50', 
+                name: 'result_epsilon_50.txt', 
+                smoothedName: 'SplB_epsilon_50.txt',
+                title: 'Тест: ε = 50.0', 
+                epsilon: 50.0, 
+                color: '#2ecc71',
+                smoothedColor: '#f39c12',
+                description: 'Экстремальное упрощение'
+            }
+        ];
+
+        // Глобальные переменные
+        let testFiles = [];
+        let originalPoints = [];
+        let currentTestIndex = 0;
+        let plotInstance = null;
+        let isDebugMode = true;
+
+        let constraintsData = {
+            fixedPoints: [],
+            xGt: null,
+            xLt: null,
+            yGt: null,
+            yLt: null,
+            step: 0.1
+        };
+
+        // === ФУНКЦИИ ЗАГРУЗКИ ФАЙЛОВ ===
+
+        // Обработчик загрузки исходного файла
+        function handleOriginalFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            updateUploadStatus(`Загрузка ${file.name}...`, 'loading');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const points = parseFileContent(text, file.name);
+                
+                if (points.length === 0) {
+                    updateUploadStatus(`Ошибка: файл ${file.name} пуст или имеет неверный формат`, 'error');
+                    return;
+                }
+                
+                originalPoints = points;
+                updateFileStatus('test_trajectory.txt', 'success', points.length);
+                
+                // Обновляем счетчик исходных точек на странице
+                document.getElementById('originalPointsCount').textContent = points.length;
+                
+                updateUploadStatus(`✓ ${file.name} загружен (${points.length} точек)`, 'success');
+                
+                console.log('Исходные точки загружены:', points.length, 'точек');
+                
+                // Проверяем, есть ли уже загруженные файлы результатов
+                if (testFiles.length > 0) {
+                    initializeUI();
+                } else {
+                    updateUploadStatus('✓ Исходные точки загружены. Теперь загрузите файлы результатов.', 'success');
+                }
+            };
+            
+            reader.onerror = function() {
+                updateUploadStatus(`✗ Ошибка чтения файла ${file.name}`, 'error');
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Обработчик загрузки файлов результатов
+        function handleResultsFilesUpload(event) {
+            const files = Array.from(event.target.files);
+            if (files.length === 0) return;
+            
+            updateUploadStatus(`Загрузка ${files.length} файлов...`, 'loading');
+            
+            testFiles = [];
+            let loadedCount = 0;
+            let errorCount = 0;
+            let smoothedFilesLoaded = 0;
+            
+            // Разделяем файлы на RDP и сглаженные
+            const rdpFiles = files.filter(f => f.name.startsWith('result_epsilon_'));
+            const smoothedFiles = files.filter(f => f.name.startsWith('SplB_epsilon_'));
+            
+            // Загружаем RDP файлы
+            rdpFiles.forEach((file) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const text = e.target.result;
+                    const points = parseFileContent(text, file.name);
+                    
+                    if (points.length === 0) {
+                        errorCount++;
+                        updateFileStatus(file.name, 'error');
+                        console.error(`Файл ${file.name} пуст или имеет неверный формат`);
+                    } else {
+                        // Находим конфигурацию для этого файла
+                        const config = FILE_CONFIGS.find(c => c.name === file.name);
+                        
+                        if (config) {
+                            testFiles.push({
+                                ...config,
+                                points: points,
+                                smoothedPoints: [], // Пока пустой, будет заполнен позже
+                                originalPointsCount: originalPoints.length || 0
+                            });
+                            loadedCount++;
+                            updateFileStatus(file.name, 'success', points.length);
+                        } else {
+                            errorCount++;
+                            updateFileStatus(file.name, 'error');
+                            console.warn(`Неизвестный файл: ${file.name}`);
+                        }
+                    }
+                    
+                    // Когда все RDP файлы обработаны, загружаем сглаженные
+                    if (loadedCount + errorCount === rdpFiles.length) {
+                        loadSmoothedFiles(smoothedFiles);
+                    }
+                };
+                
+                reader.onerror = function() {
+                    errorCount++;
+                    updateFileStatus(file.name, 'error');
+                    
+                    if (loadedCount + errorCount === rdpFiles.length) {
+                        loadSmoothedFiles(smoothedFiles);
+                    }
+                };
+                
+                reader.readAsText(file);
+            });
+            
+            // Если нет RDP файлов, сразу загружаем сглаженные
+            if (rdpFiles.length === 0) {
+                loadSmoothedFiles(smoothedFiles);
+            }
+            
+            // Функция для загрузки сглаженных файлов
+            function loadSmoothedFiles(smoothedFiles) {
+                if (smoothedFiles.length === 0) {
+                    finishLoading();
+                    return;
+                }
+                
+                smoothedFiles.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const text = e.target.result;
+                        const points = parseFileContent(text, file.name);
+                        
+                        if (points.length === 0) {
+                            console.error(`Сглаженный файл ${file.name} пуст или имеет неверный формат`);
+                            smoothedFilesLoaded++;
+                        } else {
+                            // Находим соответствующий RDP файл по epsilon
+                            const epsilonMatch = file.name.match(/SplB_epsilon_(\d+)\.txt/);
+                            if (epsilonMatch) {
+                                const epsilon = parseInt(epsilonMatch[1]);
+                                const testFile = testFiles.find(t => t.epsilon === epsilon);
+                                
+                                if (testFile) {
+                                    testFile.smoothedPoints = points;
+                                    updateFileStatus(file.name, 'success', points.length);
+                                } else {
+                                    // Если RDP файл не найден, создаем новую запись
+                                    const config = FILE_CONFIGS.find(c => c.smoothedName === file.name);
+                                    if (config) {
+                                        testFiles.push({
+                                            ...config,
+                                            points: [],
+                                            smoothedPoints: points,
+                                            originalPointsCount: originalPoints.length || 0
+                                        });
+                                        updateFileStatus(file.name, 'success', points.length);
+                                    }
+                                }
+                            }
+                            smoothedFilesLoaded++;
+                        }
+                        
+                        // Когда все сглаженные файлы обработаны
+                        if (smoothedFilesLoaded === smoothedFiles.length) {
+                            finishLoading();
+                        }
+                    };
+                    
+                    reader.onerror = function() {
+                        smoothedFilesLoaded++;
+                        updateFileStatus(file.name, 'error');
+                        
+                        if (smoothedFilesLoaded === smoothedFiles.length) {
+                            finishLoading();
+                        }
+                    };
+                    
+                    reader.readAsText(file);
+                });
+            }
+            
+            // Функция завершения загрузки
+            function finishLoading() {
+                // Сортируем по epsilon
+                testFiles.sort((a, b) => a.epsilon - b.epsilon);
+                
+                if (testFiles.length > 0) {
+                    const rdpCount = testFiles.filter(t => t.points.length > 0).length;
+                    const smoothedCount = testFiles.filter(t => t.smoothedPoints && t.smoothedPoints.length > 0).length;
+                    
+                    const message = `✓ Загружено ${rdpCount} файлов RDP и ${smoothedCount} сглаженных файлов`;
+                    updateUploadStatus(message, 'success');
+                    
+                    // Если есть исходные точки, инициализируем интерфейс
+                    if (originalPoints.length > 0) {
+                        initializeUI();
+                    } else {
+                        updateUploadStatus('✓ Файлы результатов загружены. Теперь загрузите test_trajectory.txt.', 'success');
+                    }
+                } else {
+                    updateUploadStatus('✗ Не удалось загрузить ни одного файла результатов', 'error');
+                }
+            }
+        }
+
+        // Парсинг содержимого файла
+        function parseFileContent(text, filename) {
+            const points = [];
+            const lines = text.trim().split('\n');
+            
+            console.log(`Парсинг ${filename}: ${lines.length} строк`);
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                // Разделяем по пробелам, табуляциям, запятым
+                const parts = line.split(/\s+/).filter(part => part.trim() !== '');
+                
+                if (parts.length >= 2) {
+                    const x = parseFloat(parts[0].replace(',', '.'));
+                    const y = parseFloat(parts[1].replace(',', '.'));
+                    
+                    if (!isNaN(x) && !isNaN(y)) {
+                        points.push({ x, y });
+                    } else {
+                        console.warn(`Строка ${i+1}: нечисловые данные в ${filename}`);
+                    }
+                } else if (parts.length === 1 && parts[0]) {
+                    console.warn(`Строка ${i+1}: только одно значение в ${filename}`);
+                }
+            }
+            
+            return points;
+        }
+
+        // Обновить статус загрузки
+        function updateUploadStatus(message, type = 'info') {
+            const statusElement = document.getElementById('uploadStatus');
+            if (!statusElement) return;
+            
+            statusElement.innerHTML = `<strong>Статус:</strong> ${message}`;
+            
+            // Убираем старые классы
+            statusElement.className = 'upload-status';
+            
+            // Добавляем новый класс в зависимости от типа
+            if (type === 'success') {
+                statusElement.style.borderLeftColor = '#28a745';
+            } else if (type === 'error') {
+                statusElement.style.borderLeftColor = '#dc3545';
+            } else if (type === 'loading') {
+                statusElement.style.borderLeftColor = '#17a2b8';
+            } else {
+                statusElement.style.borderLeftColor = '#6c757d';
+            }
+        }
+
+        // Обновить статус файла в списке
+        function updateFileStatus(filename, status, pointsCount = null) {
+            let elementId, displayName;
+            
+            if (filename === 'test_trajectory.txt') {
+                elementId = 'fileOriginalStatus';
+                displayName = 'test_trajectory.txt';
+            } else {
+                // Определяем ID элемента по имени файла
+                const numMatch = filename.match(/(\d+)\.txt$/);
+                const num = numMatch ? numMatch[1] : '';
+                
+                if (filename.startsWith('result_epsilon_')) {
+                    elementId = `file${num}Status`;
+                } else if (filename.startsWith('SplB_epsilon_')) {
+                    elementId = `splb${num}Status`;
+                } else {
+                    return; // Неизвестный формат файла
+                }
+            }
+            
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            element.textContent = getStatusText(status, pointsCount);
+            element.className = `file-status status-${status}`;
+        }
+
+        // Получить текст статуса
+        function getStatusText(status, pointsCount) {
+            switch(status) {
+                case 'waiting': return 'ожидание';
+                case 'loading': return 'загрузка...';
+                case 'success': return pointsCount ? `✓ ${pointsCount} точек` : '✓ загружен';
+                                case 'error': return '✗ ошибка';
+                default: return status;
+            }
+        }
+
+        // Обновить статус в заголовке
+        function updateStatus(elementId, status, message = '') {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            element.textContent = message || status;
+            element.className = 'status-badge ';
+            
+            switch(status) {
+                case 'loading':
+                    element.classList.add('status-loading');
+                    break;
+                case 'success':
+                    element.classList.add('status-success');
+                    break;
+                case 'error':
+                    element.classList.add('status-error');
+                    break;
+            }
+        }
+
+        // Показать уведомление
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Добавить отладочную информацию
+        function addDebugLog(message) {
+            if (!isDebugMode) return;
+            
+            const debugContent = document.getElementById('debugContent');
+            if (!debugContent) return;
+            
+            const time = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.textContent = `[${time}] ${message}`;
+            logEntry.style.borderBottom = '1px solid #dee2e6';
+            logEntry.style.padding = '5px 0';
+            
+            debugContent.appendChild(logEntry);
+            debugContent.scrollTop = debugContent.scrollHeight;
+        }
+
+        // Показать/скрыть отладку
+        function toggleDebug() {
+            const debugPanel = document.getElementById('debugPanel');
+            const toggleBtn = debugPanel.querySelector('.debug-toggle');
+            
+            if (debugPanel.style.display === 'none') {
+                debugPanel.style.display = 'block';
+                toggleBtn.textContent = 'Скрыть';
+            } else {
+                debugPanel.style.display = 'none';
+                toggleBtn.textContent = 'Показать';
+            }
+        }
+
+        // Функция для загрузки файла с обработкой ошибок
+        async function loadFile(filePath, filename) {
+            updateFileStatus(filename, 'loading');
+            addDebugLog(`Начинаю загрузку: ${filename}`);
+            
+            try {
+                // Используем fetch с таймаутом
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                
+                const response = await fetch(filePath, {
+                    signal: controller.signal,
+                    cache: 'no-cache'
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const text = await response.text();
+                addDebugLog(`Файл ${filename} получен, размер: ${text.length} байт`);
+                
+                if (!text || text.trim().length === 0) {
+                    throw new Error('Файл пустой');
+                }
+                
+                const points = parsePoints(text, filename);
+                
+                if (points.length === 0) {
+                    throw new Error('Не удалось распарсить данные');
+                }
+                
+                updateFileStatus(filename, 'success', points.length);
+                addDebugLog(`Файл ${filename} успешно загружен: ${points.length} точек`);
+                
+                return points;
+                
+            } catch (error) {
+                console.error(`Ошибка загрузки ${filename}:`, error);
+                updateFileStatus(filename, 'error');
+                addDebugLog(`Ошибка загрузки ${filename}: ${error.message}`);
+                
+                // Для отладки показываем полный путь
+                addDebugLog(`Полный путь: ${filePath}`);
+                
+                return null;
+            }
+        }
+
+        // Улучшенный парсинг точек
+        function parsePoints(text, filename) {
+            const points = [];
+            const lines = text.split('\n');
+            
+            addDebugLog(`Парсинг ${filename}: ${lines.length} строк`);
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                // Убираем лишние пробелы и табуляции
+                const cleanLine = line.replace(/\s+/g, ' ').replace(/,/g, '.');
+                const parts = cleanLine.split(' ');
+                
+                if (parts.length >= 2) {
+                    const x = parseFloat(parts[0]);
+                    const y = parseFloat(parts[1]);
+                    
+                    if (!isNaN(x) && !isNaN(y)) {
+                        points.push({ x, y });
+                    } else {
+                        addDebugLog(`Строка ${i+1}: нечисловые данные "${line}"`);
+                    }
+                } else if (parts.length === 1 && parts[0]) {
+                    addDebugLog(`Строка ${i+1}: только одно значение "${line}"`);
+                }
+            }
+            
+            return points;
+        }
+
+        // Загрузка тестовых данных с сглаженными траекториями
+        function loadSampleData() {
+            document.getElementById('uploadStatus').innerHTML = 
+                '<span style="color: #17a2b8;">Загрузка тестовых данных...</span>';
+            
+            // Тестовые исходные данные
+            originalPoints = [];
+            for (let x = 0; x <= 14; x += 0.5) {
+                const y = Math.sin(x * 0.5) + Math.cos(x) * 0.3 + (Math.random() - 0.5) * 0.2;
+                originalPoints.push({ x, y: parseFloat(y.toFixed(6)) });
+            }
+            
+            updateFileStatus('test_trajectory.txt', 'success', originalPoints.length);
+            document.getElementById('originalPointsCount').textContent = originalPoints.length;
+            
+            // Тестовые файлы результатов
+            testFiles = [];
+            
+            // Добавляем тестовые ограничения
+            constraintsData = {
+                fixedPoints: [
+                    { x: 1, y: 1 },
+                    { x: 3, y: 3 },
+                    { x: 5, y: 5 },
+                    { x: 7, y: 7 },
+                    { x: 9, y: 9 }
+                ],
+                xGt: 2,
+                yLt: 12,
+                step: 0.1
+            };
+
+            // Функция для генерации сглаженных точек (имитация B-сплайна)
+            function generateSmoothedPoints(rdpPoints, numPoints = 200) {
+                const smoothed = [];
+                if (rdpPoints.length < 2) return rdpPoints;
+                
+                for (let i = 0; i < numPoints; i++) {
+                    const t = i / (numPoints - 1);
+                    const index = t * (rdpPoints.length - 1);
+                    const idx1 = Math.floor(index);
+                    const idx2 = Math.min(idx1 + 1, rdpPoints.length - 1);
+                    const frac = index - idx1;
+                    
+                    if (idx1 < rdpPoints.length && idx2 < rdpPoints.length) {
+                        // Квадратичная интерполяция для лучшего сглаживания
+                        const x1 = rdpPoints[idx1].x;
+                        const y1 = rdpPoints[idx1].y;
+                        const x2 = rdpPoints[idx2].x;
+                        const y2 = rdpPoints[idx2].y;
+                        
+                        // Добавляем контрольные точки для сглаживания
+                        const x = x1 + (x2 - x1) * frac;
+                        const y = y1 + (y2 - y1) * frac;
+                        
+                        // Небольшое сглаживание
+                        const smoothedX = x + Math.sin(frac * Math.PI) * 0.05;
+                        const smoothedY = y + Math.cos(frac * Math.PI) * 0.05;
+                        
+                        smoothed.push({ 
+                            x: parseFloat(smoothedX.toFixed(6)), 
+                            y: parseFloat(smoothedY.toFixed(6)) 
+                        });
+                    }
+                }
+                return smoothed;
+            }
+            
+            // Создаем упрощенные данные для разных epsilon
+            const testResults = {
+                'result_epsilon_5.txt': [
+                    {x: 0.000000, y: 0.165079}, {x: 2.000000, y: 0.644585},
+                    {x: 3.000000, y: 1.187536}, {x: 4.000000, y: 1.120152},
+                    {x: 5.000000, y: 0.573604}, {x: 6.000000, y: 0.316032},
+                    {x: 7.000000, y: -0.353666}, {x: 8.000000, y: -0.699338},
+                    {x: 10.000000, y: -0.961620}, {x: 11.000000, y: -0.568227},
+                    {x: 12.000000, y: -0.049857}, {x: 14.000000, y: 0.443089}
+                ],
+                'result_epsilon_10.txt': [
+                    {x: 0.000000, y: 0.165079}, {x: 2.000000, y: 0.644585},
+                    {x: 3.000000, y: 1.187536}, {x: 5.000000, y: 0.573604},
+                    {x: 7.000000, y: -0.353666}, {x: 9.000000, y: -0.911487},
+                    {x: 11.000000, y: -0.617216}, {x: 14.000000, y: 0.443089}
+                ],
+                'result_epsilon_20.txt': [
+                    {x: 0.000000, y: 0.165079}, {x: 3.000000, y: 1.187536},
+                    {x: 5.000000, y: 0.573604}, {x: 8.000000, y: -0.699338},
+                    {x: 11.000000, y: -0.617216}, {x: 14.000000, y: 0.443089}
+                ],
+                'result_epsilon_30.txt': [
+                    {x: 0.000000, y: 0.165079}, {x: 4.000000, y: 1.120152},
+                    {x: 7.000000, y: -0.353666}, {x: 10.000000, y: -0.961620},
+                    {x: 14.000000, y: 0.443089}
+                ],
+                'result_epsilon_50.txt': [
+                    {x: 0.000000, y: 0.165079}, {x: 4.000000, y: 1.120152},
+                    {x: 7.000000, y: -0.353666}, {x: 10.000000, y: -0.961620},
+                    {x: 14.000000, y: 0.443089}
+                ]
+            };
+            
+            FILE_CONFIGS.forEach(config => {
+                const points = testResults[config.name] || [];
+                const smoothedPoints = generateSmoothedPoints(points, 200);
+                
+                testFiles.push({
+                    ...config,
+                    points: points,
+                    smoothedPoints: smoothedPoints,
+                    originalPointsCount: originalPoints.length
+                });
+                
+                updateFileStatus(config.name, 'success', points.length);
+                updateFileStatus(config.smoothedName, 'success', smoothedPoints.length);
+            });
+            
+            // Сортируем по epsilon
+            testFiles.sort((a, b) => a.epsilon - b.epsilon);
+            
+            updateFileStatus('constraints.txt', 'success', '5 ограничений');
+            updateUploadStatus('✓ Тестовые данные загружены (включая сглаженные траектории)', 'success');
+            initializeUI();
+        }
+
+        // Инициализация UI
+        function initializeUI() {
+            if (originalPoints.length === 0) {
+                updateUploadStatus('Загрузите исходные точки (test_trajectory.txt)', 'error');
+                return;
+            }
+            
+            if (testFiles.length === 0) {
+                updateUploadStatus('Загрузите файлы результатов', 'error');
+                return;
+            }
+            
+            // Показываем основные элементы
+            document.getElementById('testNavigation').style.display = 'flex';
+            document.getElementById('testStats').style.display = 'flex';
+            document.getElementById('contentSection').style.display = 'grid';
+            document.getElementById('comparisonGrid').style.display = 'grid';
+            
+            // Инициализируем текущий тест
+            currentTestIndex = 0;
+            
+            // Настраиваем обработчики событий для кнопок управления
+            setupTrajectoryControls();
+            
+            renderTestsList();
+            updateTestDisplay();
+            createPlot();
+            
+            updateUploadStatus('✓ Все данные загружены. Можете переключаться между тестами.', 'success');
+        }
+
+        // Настройка обработчиков событий для кнопок управления траекториями
+        function setupTrajectoryControls() {
+            const toggleOriginal = document.getElementById('toggleOriginal');
+            const toggleRDP = document.getElementById('toggleRDP');
+            const toggleSmoothed = document.getElementById('toggleSmoothed');
+            
+            if (toggleOriginal) {
+                toggleOriginal.addEventListener('change', function() {
+                    updateTraceVisibility('original', this.checked);
+                });
+            }
+            
+            if (toggleRDP) {
+                toggleRDP.addEventListener('change', function() {
+                    updateTraceVisibility('rdp', this.checked);
+                });
+            }
+            
+            if (toggleSmoothed) {
+                toggleSmoothed.addEventListener('change', function() {
+                    updateTraceVisibility('smoothed', this.checked);
+                });
+            }
+        }
+
+        // Рендеринг списка тестов
+        function renderTestsList() {
+            const container = document.getElementById('testsContainer');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            testFiles.forEach((test, index) => {
+                const compression = calculateCompression(test.points.length, originalPoints.length);
+                
+                const testElement = document.createElement('div');
+                testElement.className = `test-item ${index === currentTestIndex ? 'active' : ''}`;
+                testElement.innerHTML = `
+                    <div class="test-name">${test.title}</div>
+                    <div class="test-meta">
+                        <span>${test.points.length} точек RDP</span>
+                        <span>${test.smoothedPoints && test.smoothedPoints.length > 0 ? test.smoothedPoints.length + ' точек сглаж.' : 'нет сглаж.'}</span>
+                    </div>
+                    <div class="test-meta">
+                        <span>Сжатие: ${compression}%</span>
+                        <span>ε = ${test.epsilon}</span>
+                    </div>
+                    <div style="font-size: 0.8em; color: #95a5a6; margin-top: 5px;">${test.description}</div>
+                `;
+                
+                testElement.addEventListener('click', () => {
+                    currentTestIndex = index;
+                    updateTestDisplay();
+                    createPlot();
+                    renderTestsList();
+                });
+                
+                container.appendChild(testElement);
+            });
+        }
+
+        // Обновление отображения теста
+        function updateTestDisplay() {
+            if (testFiles.length === 0 || !testFiles[currentTestIndex]) return;
+            
+            const currentTest = testFiles[currentTestIndex];
+            const compression = calculateCompression(currentTest.points.length, originalPoints.length);
+            
+            document.getElementById('testTitle').textContent = currentTest.title;
+            
+            const statsContainer = document.getElementById('testStats');
+            if (statsContainer) {
+                const hasSmoothed = currentTest.smoothedPoints && currentTest.smoothedPoints.length > 0;
+                statsContainer.innerHTML = `
+                    <div class="stat-badge">ε = ${currentTest.epsilon}</div>
+                    <div class="stat-badge points">${currentTest.points.length} точек RDP</div>
+                    ${hasSmoothed ? `<div class="stat-badge points">${currentTest.smoothedPoints.length} точек сглаж.</div>` : ''}
+                    <div class="stat-badge compression">Сжатие: ${compression}%</div>
+                `;
+            }
+            
+            // Обновляем статистику
+            document.getElementById('simplifiedPointsCount').textContent = currentTest.points.length;
+            document.getElementById('epsilonValue').textContent = currentTest.epsilon;
+            
+            const compressionElement = document.getElementById('compressionRate');
+            compressionElement.textContent = `${compression}% сжатия`;
+            compressionElement.className = `comp-delta ${parseFloat(compression) > 0 ? 'delta-positive' : 'delta-negative'}`;
+            
+            // Обновляем кнопки навигации
+            document.getElementById('prevBtn').disabled = currentTestIndex === 0;
+            document.getElementById('nextBtn').disabled = currentTestIndex === testFiles.length - 1;
+        }
+
+        // Расчет степени сжатия
+        function calculateCompression(simplifiedPointsCount, originalPointsCount) {
+            if (!originalPointsCount || originalPointsCount === 0 || isNaN(originalPointsCount)) {
+                console.error('Ошибка расчета сжатия: originalPointsCount =', originalPointsCount);
+                return '0.0';
+            }
+            
+            if (!simplifiedPointsCount || isNaN(simplifiedPointsCount)) {
+                console.error('Ошибка расчета сжатия: simplifiedPointsCount =', simplifiedPointsCount);
+                return '0.0';
+            }
+            
+            const compression = ((originalPointsCount - simplifiedPointsCount) / originalPointsCount * 100);
+            
+            if (isNaN(compression) || !isFinite(compression)) {
+                console.error('Некорректный расчет сжатия:', {
+                    original: originalPointsCount,
+                    simplified: simplifiedPointsCount,
+                    compression: compression
+                });
+                return '0.0';
+            }
+            
+            return compression.toFixed(1);
+        }
+
+        // Создание графика с тремя траекториями
+        function createPlot() {
+    if (testFiles.length === 0 || !testFiles[currentTestIndex] || originalPoints.length === 0) {
+        document.getElementById('plotStatus').textContent = 'Нет данных для построения графика';
+        document.getElementById('plotStatus').style.color = '#dc3545';
+        return;
+    }
+    
+    const currentTest = testFiles[currentTestIndex];
+    const hasSmoothedData = currentTest.smoothedPoints && currentTest.smoothedPoints.length > 0;
+    
+    addDebugLog(`Создание графика для ${currentTest.name}...`);
+    
+    // Очищаем предыдущий график
+    if (plotInstance) {
+        Plotly.purge('plot1');
+    }
+    
+    // Получаем состояние кнопок
+    const showOriginal = document.getElementById('toggleOriginal')?.checked ?? true;
+    const showRDP = document.getElementById('toggleRDP')?.checked ?? true;
+    const showSmoothed = document.getElementById('toggleSmoothed')?.checked ?? true;
+    
+    // Собираем траектории
+    const traces = [];
+    
+    // 1. Исходная траектория (голубой)
+    if (showOriginal) {
+        traces.push({
+            x: originalPoints.map(p => p.x),
+            y: originalPoints.map(p => p.y),
+            mode: 'lines+markers',
+            name: `Исходная траектория (${originalPoints.length} точек)`,
+            line: {
+                color: '#3498db',
+                width: 1.5,
+                dash: 'dot'
+            },
+            marker: {
+                size: 6,
+                color: '#3498db',
+                symbol: 'circle',
+                opacity: 0.6
+            },
+            hoverinfo: 'x+y',
+            hovertemplate: 'Исходная<br>X: %{x:.6f}<br>Y: %{y:.6f}<extra></extra>',
+            visible: true
+        });
+    }
+    
+    // 2. RDP траектория (зеленый)
+    if (showRDP) {
+        traces.push({
+            x: currentTest.points.map(p => p.x),
+            y: currentTest.points.map(p => p.y),
+            mode: 'lines+markers',
+            name: `RDP упрощение (ε=${currentTest.epsilon}, ${currentTest.points.length} точек)`,
+            line: {
+                color: '#2ecc71',
+                width: 3
+            },
+            marker: {
+                size: 10,
+                color: '#2ecc71',
+                symbol: 'diamond',
+                line: {
+                    color: 'white',
+                    width: 2
+                }
+            },
+            hoverinfo: 'x+y',
+            hovertemplate: 'RDP упрощение<br>X: %{x:.6f}<br>Y: %{y:.6f}<extra></extra>',
+            visible: true
+        });
+    }
+    
+    // 3. Сглаженная траектория (желтый)
+    if (showSmoothed && hasSmoothedData) {
+        traces.push({
+            x: currentTest.smoothedPoints.map(p => p.x),
+            y: currentTest.smoothedPoints.map(p => p.y),
+            mode: 'lines',
+            name: `B-сплайн сглаживание (${currentTest.smoothedPoints.length} точек)`,
+            line: {
+                color: '#f39c12',
+                width: 4,
+                shape: 'spline'
+            },
+            hoverinfo: 'x+y',
+            hovertemplate: 'B-сплайн сглаживание<br>X: %{x:.6f}<br>Y: %{y:.6f}<extra></extra>',
+            visible: true
+        });
+    }
+    
+    // 4. Фиксированные точки (красный)
+    if (constraintsData.fixedPoints.length > 0) {
+        traces.push({
+            x: constraintsData.fixedPoints.map(p => p.x),
+            y: constraintsData.fixedPoints.map(p => p.y),
+            mode: 'markers',
+            name: `Фиксированные точки (${constraintsData.fixedPoints.length})`,
+            marker: {
+                size: 14,
+                color: '#ff0000',  // Красный
+                symbol: 'x',
+                line: {
+                    color: 'white',
+                    width: 2
+                }
+            },
+            hoverinfo: 'x+y',
+            hovertemplate: 'Фиксированная точка<br>X: %{x:.6f}<br>Y: %{y:.6f}<extra></extra>',
+            visible: true
+        });
+    }
+    
+    // 5. Неравенства (красные пунктирные линии)
+    const inequalityTraces = createInequalityTraces();
+    traces.push(...inequalityTraces);
+    
+    // Находим границы для осей (только из данных, не из ограничений)
+    const dataX = [];
+    const dataY = [];
+    
+    if (showOriginal) {
+        dataX.push(...originalPoints.map(p => p.x));
+        dataY.push(...originalPoints.map(p => p.y));
+    }
+    if (showRDP) {
+        dataX.push(...currentTest.points.map(p => p.x));
+        dataY.push(...currentTest.points.map(p => p.y));
+    }
+    if (showSmoothed && hasSmoothedData) {
+        dataX.push(...currentTest.smoothedPoints.map(p => p.x));
+        dataY.push(...currentTest.smoothedPoints.map(p => p.y));
+    }
+    if (constraintsData.fixedPoints.length > 0) {
+        dataX.push(...constraintsData.fixedPoints.map(p => p.x));
+        dataY.push(...constraintsData.fixedPoints.map(p => p.y));
+    }
+    
+    if (dataX.length === 0 || dataY.length === 0) {
+        document.getElementById('plotStatus').textContent = 'Выберите хотя бы одну траекторию для отображения';
+        document.getElementById('plotStatus').style.color = '#dc3545';
+        return;
+    }
+    
+    const xMin = Math.min(...dataX);
+    const xMax = Math.max(...dataX);
+    const yMin = Math.min(...dataY);
+    const yMax = Math.max(...dataY);
+    
+    // Добавляем отступы
+    const xRange = xMax - xMin;
+    const yRange = yMax - yMin;
+    const xPadding = xRange * 0.1 || 0.2;
+    const yPadding = yRange * 0.1 || 0.2;
+    
+    // Рассчитываем границы для осей с учетом бесконечных линий
+    let axisXMin = xMin - xPadding;
+    let axisXMax = xMax + xPadding;
+    let axisYMin = yMin - yPadding;
+    let axisYMax = yMax + yPadding;
+    
+    // Учитываем линии ограничений при расчете границ
+    if (constraintsData.xGt !== null) {
+        axisXMin = Math.min(axisXMin, constraintsData.xGt - xPadding);
+    }
+    if (constraintsData.xLt !== null) {
+        axisXMax = Math.max(axisXMax, constraintsData.xLt + xPadding);
+    }
+    if (constraintsData.yGt !== null) {
+        axisYMin = Math.min(axisYMin, constraintsData.yGt - yPadding);
+    }
+    if (constraintsData.yLt !== null) {
+        axisYMax = Math.max(axisYMax, constraintsData.yLt + yPadding);
+    }
+    
+    // Конфигурация графика
+    const layout = {
+        title: {
+            text: `Сравнение траекторий (ε=${currentTest.epsilon})`,
+            font: {
+                size: 20,
+                family: 'Segoe UI, sans-serif'
+            }
+        },
+        xaxis: {
+            title: {
+                text: 'Координата X',
+                font: {
+                    size: 14,
+                    family: 'Segoe UI, sans-serif'
+                }
+            },
+            gridcolor: 'rgba(0,0,0,0.1)',
+            zerolinecolor: 'rgba(0,0,0,0.2)',
+            showgrid: true,
+            range: [axisXMin, axisXMax]
+
+        },
+        yaxis: {
+            title: {
+                text: 'Координата Y',
+                font: {
+                    size: 14,
+                    family: 'Segoe UI, sans-serif'
+                }
+            },
+            gridcolor: 'rgba(0,0,0,0.1)',
+            zerolinecolor: 'rgba(0,0,0,0.2)',
+            showgrid: true,
+            range: [axisYMin, axisYMax]
+        },
+        plot_bgcolor: 'rgba(248, 249, 250, 0.8)',
+        paper_bgcolor: 'white',
+        showlegend: true,
+        legend: {
+            x: 0.02,
+            y: 0.98,
+            bgcolor: 'rgba(255, 255, 255, 0.9)',
+            bordercolor: 'rgba(0,0,0,0.1)',
+            borderwidth: 1,
+            font: {
+                size: 12
+            }
+        },
+        hovermode: 'closest',
+        margin: {
+            l: 60,
+            r: 30,
+            b: 60,
+            t: 80,
+            pad: 10
+        },
+        shapes: []  // Убираем shapes так как теперь используем трассы для линий
+    };
+    
+    const config = {
+        responsive: true,
+        displayModeBar: true,
+        displaylogo: false,
+        modeBarButtonsToRemove: ['sendDataToCloud', 'autoScale2d', 'resetScale2d'],
+        scrollZoom: true
+    };
+    
+    // Создаем график
+    plotInstance = Plotly.newPlot('plot1', traces, layout, config);
+    
+    // Скрываем статус если все ок
+    if (traces.length > 0) {
+        document.getElementById('plotStatus').textContent = '';
+    }
+    
+    addDebugLog(`График создан с ${traces.length} траекториями`);
+}
+
+// Обновите также функцию parseConstraintsFile для правильной обработки комментариев:
+function parseConstraintsFile(text) {
+    const result = {
+        fixedPoints: [],
+        xGt: null,
+        xLt: null,
+        yGt: null,
+        yLt: null,
+        step: 0.1
+    };
+    
+    const lines = text.trim().split('\n');
+    
+    for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+        
+        // Удаляем комментарии в конце строки
+        const commentIndex = line.indexOf('#');
+        if (commentIndex !== -1) {
+            line = line.substring(0, commentIndex).trim();
+        }
+        
+        // Пропускаем пустые строки
+        if (!line) continue;
+        
+        const parts = line.split(/\s+/);
+        const type = parts[0];
+        
+        switch(type) {
+            case 'FIXED':
+                if (parts.length >= 3) {
+                    const x = parseFloat(parts[1]);
+                    const y = parseFloat(parts[2]);
+                    if (!isNaN(x) && !isNaN(y)) {
+                        result.fixedPoints.push({ x, y });
+                    }
+                }
+                break;
+                
+            case 'X_GT':
+                if (parts.length >= 2) {
+                    const value = parseFloat(parts[1]);
+                    if (!isNaN(value)) {
+                        result.xGt = value;
+                    }
+                }
+                break;
+                
+            case 'X_LT':
+                if (parts.length >= 2) {
+                    const value = parseFloat(parts[1]);
+                    if (!isNaN(value)) {
+                        result.xLt = value;
+                    }
+                }
+                break;
+                
+            case 'Y_GT':
+                if (parts.length >= 2) {
+                    const value = parseFloat(parts[1]);
+                    if (!isNaN(value)) {
+                        result.yGt = value;
+                    }
+                }
+                break;
+                
+            case 'Y_LT':
+                if (parts.length >= 2) {
+                    const value = parseFloat(parts[1]);
+                    if (!isNaN(value)) {
+                        result.yLt = value;
+                    }
+                }
+                break;
+                
+            case 'STEP':
+                if (parts.length >= 2) {
+                    const value = parseFloat(parts[1]);
+                    if (!isNaN(value) && value > 0) {
+                        result.step = value;
+                    }
+                }
+                break;
+                
+            default:
+                console.warn(`Неизвестный тип ограничения: ${type} в строке ${i+1}`);
+        }
+    }
+    
+    return result;
+}
+
+        // Функция для создания трассей неравенств
+function createInequalityTraces() {
+    const traces = [];
+    
+    // Получаем текущие границы графика из данных
+    const allX = [];
+    const allY = [];
+    
+    if (originalPoints.length > 0) {
+        allX.push(...originalPoints.map(p => p.x));
+        allY.push(...originalPoints.map(p => p.y));
+    }
+    
+    testFiles.forEach(test => {
+        if (test.points.length > 0) {
+            allX.push(...test.points.map(p => p.x));
+            allY.push(...test.points.map(p => p.y));
+        }
+        if (test.smoothedPoints && test.smoothedPoints.length > 0) {
+            allX.push(...test.smoothedPoints.map(p => p.x));
+            allY.push(...test.smoothedPoints.map(p => p.y));
+        }
+    });
+    
+    if (constraintsData.fixedPoints.length > 0) {
+        allX.push(...constraintsData.fixedPoints.map(p => p.x));
+        allY.push(...constraintsData.fixedPoints.map(p => p.y));
+    }
+    
+    if (allX.length === 0) return traces;
+    
+    const xMin = Math.min(...allX);
+    const xMax = Math.max(...allX);
+    const yMin = Math.min(...allY);
+    const yMax = Math.max(...allY);
+    
+    // Увеличиваем границы для бесконечных линий
+    const padding = Math.max((xMax - xMin) * 0.3, (yMax - yMin) * 0.3, 2);
+    const plotXMin = xMin - padding;
+    const plotXMax = xMax + padding;
+    const plotYMin = yMin - padding;
+    const plotYMax = yMax + padding;
+    
+    // X > value (вертикальная линия)
+    if (constraintsData.xGt !== null) {
+        const xValue = constraintsData.xGt;
+        
+        traces.push({
+            x: [xValue, xValue],
+            y: [plotYMin, plotYMax],  // Бесконечная вертикальная линия
+            mode: 'lines',
+            name: `X > ${xValue}`,
+            line: {
+                color: 'rgba(255, 0, 0, 0.7)',
+                width: 2,
+                dash: 'dash'
+            },
+            hoverinfo: 'text',
+            hovertext: `X > ${xValue}`,
+            showlegend: true
+        });
+    }
+    
+    // X < value (вертикальная линия)
+    if (constraintsData.xLt !== null) {
+        const xValue = constraintsData.xLt;
+        
+        traces.push({
+            x: [xValue, xValue],
+            y: [plotYMin, plotYMax],  // Бесконечная вертикальная линия
+            mode: 'lines',
+            name: `X < ${xValue}`,
+            line: {
+                color: 'rgba(255, 0, 0, 0.7)',
+                width: 2,
+                dash: 'dash'
+            },
+            hoverinfo: 'text',
+            hovertext: `X < ${xValue}`,
+            showlegend: true
+        });
+    }
+    
+    // Y > value (горизонтальная линия)
+    if (constraintsData.yGt !== null) {
+        const yValue = constraintsData.yGt;
+        
+        traces.push({
+            x: [plotXMin, plotXMax],  // Бесконечная горизонтальная линия
+            y: [yValue, yValue],
+            mode: 'lines',
+            name: `Y > ${yValue}`,
+            line: {
+                color: 'rgba(255, 0, 0, 0.7)',
+                width: 2,
+                dash: 'dash'
+            },
+            hoverinfo: 'text',
+            hovertext: `Y > ${yValue}`,
+            showlegend: true
+        });
+    }
+    
+    // Y < value (горизонтальная линия)
+    if (constraintsData.yLt !== null) {
+        const yValue = constraintsData.yLt;
+        
+        traces.push({
+            x: [plotXMin, plotXMax],  // Бесконечная горизонтальная линия
+            y: [yValue, yValue],
+            mode: 'lines',
+            name: `Y < ${yValue}`,
+            line: {
+                color: 'rgba(255, 0, 0, 0.7)',
+                width: 2,
+                dash: 'dash'
+            },
+            hoverinfo: 'text',
+            hovertext: `Y < ${yValue}`,
+            showlegend: true
+        });
+    }
+    
+    return traces;
+}
+
+
+        // Функция обновления видимости траекторий
+        function updateTraceVisibility(traceType, isVisible) {
+            if (!plotInstance) return;
+            
+            const traceIndex = window.traceIndices?.[traceType];
+            if (traceIndex === undefined || traceIndex === -1) {
+                // Если траектория не была добавлена, перестраиваем график
+                createPlot();
+                return;
+            }
+            
+            const update = {
+                visible: isVisible
+            };
+            
+            Plotly.restyle('plot1', update, [traceIndex]);
+        }
+
+        // Навигация по тестам
+        function nextTest() {
+            if (currentTestIndex < testFiles.length - 1) {
+                currentTestIndex++;
+                updateTestDisplay();
+                createPlot();
+                renderTestsList();
+            }
+        }
+
+        function prevTest() {
+            if (currentTestIndex > 0) {
+                currentTestIndex--;
+                updateTestDisplay();
+                createPlot();
+                renderTestsList();
+            }
+        }
+
+        // Горячие клавиши
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                prevTest();
+            } else if (event.key === 'ArrowRight') {
+                nextTest();
+            }
+        });
+
+        // Инициализация при загрузке страницы
+        console.log('=== VPK Project: Интерактивная визуализация ===');
+        console.log('Система поддерживает три траектории:');
+        console.log('- Голубой: исходные точки');
+        console.log('- Зеленый: RDP упрощение');
+        console.log('- Желтый: B-сплайн сглаживание');
+        console.log('\nДля загрузки данных нажмите кнопку "Загрузить данные"');
+
+        // Показываем подсказку при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Страница загружена');
+            
+            // Настраиваем обработчики для кнопок управления
+            setupTrajectoryControls();
+            
+            if (window.location.protocol === 'file:') {
+                showNotification('Страница открыта как локальный файл. Для работы с файлами рекомендуется использовать локальный сервер.', 'error');
+            }
+        });
+
+        // Экспортируем функции для отладки в консоли
+        window.debug = {
+            showData: function() {
+                console.log('Исходные точки:', originalPoints);
+                console.log('Файлы результатов:', testFiles);
+                console.log('Текущий тест:', testFiles[currentTestIndex]);
+            },
+            currentTest: function() {
+                return testFiles[currentTestIndex];
+            },
+            showAllTraces: function() {
+                document.getElementById('toggleOriginal').checked = true;
+                document.getElementById('toggleRDP').checked = true;
+                document.getElementById('toggleSmoothed').checked = true;
+                createPlot();
+            },
+            hideAllTraces: function() {
+                document.getElementById('toggleOriginal').checked = false;
+                document.getElementById('toggleRDP').checked = false;
+                document.getElementById('toggleSmoothed').checked = false;
+                createPlot();
+            }
+        };
+
+
+
+
+
+
+        // Функция для обработки загрузки constraints файла
+        function handleConstraintsFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            updateUploadStatus(`Загрузка ${file.name}...`, 'loading');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const result = parseConstraintsFile(text);
+                
+                if (result.error) {
+                    updateUploadStatus(`Ошибка в constraints файле: ${result.error}`, 'error');
+                    updateFileStatus('constraints.txt', 'error');
+                    return;
+                }
+                
+                constraintsData = result;
+                updateFileStatus('constraints.txt', 'success', `${result.fixedPoints.length} ограничений`);
+                
+                updateUploadStatus(`✓ ${file.name} загружен (${result.fixedPoints.length} фикс. точек)`, 'success');
+                
+                // Если уже есть данные для отображения, обновляем график
+                if (testFiles.length > 0 && originalPoints.length > 0) {
+                    createPlot();
+                }
+            };
+            
+            reader.onerror = function() {
+                updateUploadStatus(`✗ Ошибка чтения файла ${file.name}`, 'error');
+                updateFileStatus('constraints.txt', 'error');
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Функция для парсинга constraints файла
+        function parseConstraintsFile(text) {
+            const result = {
+                fixedPoints: [],
+                xGt: null,
+                xLt: null,
+                yGt: null,
+                yLt: null,
+                step: 0.1
+            };
+            
+            const lines = text.trim().split('\n');
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                // Пропускаем пустые строки и комментарии
+                if (!line || line.startsWith('#')) continue;
+                
+                const parts = line.split(/\s+/);
+                const type = parts[0];
+                
+                switch(type) {
+                    case 'FIXED':
+                        if (parts.length >= 3) {
+                            const x = parseFloat(parts[1]);
+                            const y = parseFloat(parts[2]);
+                            if (!isNaN(x) && !isNaN(y)) {
+                                result.fixedPoints.push({ x, y });
+                            }
+                        }
+                        break;
+                        
+                    case 'X_GT':
+                        if (parts.length >= 2) {
+                            const value = parseFloat(parts[1]);
+                            if (!isNaN(value)) {
+                                result.xGt = value;
+                            }
+                        }
+                        break;
+                        
+                    case 'X_LT':
+                        if (parts.length >= 2) {
+                            const value = parseFloat(parts[1]);
+                            if (!isNaN(value)) {
+                                result.xLt = value;
+                            }
+                        }
+                        break;
+                        
+                    case 'Y_GT':
+                        if (parts.length >= 2) {
+                            const value = parseFloat(parts[1]);
+                            if (!isNaN(value)) {
+                                result.yGt = value;
+                            }
+                        }
+                        break;
+                        
+                    case 'Y_LT':
+                        if (parts.length >= 2) {
+                            const value = parseFloat(parts[1]);
+                            if (!isNaN(value)) {
+                                result.yLt = value;
+                            }
+                        }
+                        break;
+                        
+                    case 'STEP':
+                        if (parts.length >= 2) {
+                            const value = parseFloat(parts[1]);
+                            if (!isNaN(value) && value > 0) {
+                                result.step = value;
+                            }
+                        }
+                        break;
+                        
+                    default:
+                        console.warn(`Неизвестный тип ограничения: ${type} в строке ${i+1}`);
+                }
+            }
+            
+            return result;
+        }
+    </script>
+</body>
+</html>

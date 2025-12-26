@@ -1,0 +1,4 @@
+C:/Users/Dima/Desktop/ЮФУ/ВПК 17/Щеглов/ВПК_Проект/VPK_Project/build/CMakeFiles/vpk_project.dir
+C:/Users/Dima/Desktop/ЮФУ/ВПК 17/Щеглов/ВПК_Проект/VPK_Project/build/CMakeFiles/vpk_smoothing.dir
+C:/Users/Dima/Desktop/ЮФУ/ВПК 17/Щеглов/ВПК_Проект/VPK_Project/build/CMakeFiles/edit_cache.dir
+C:/Users/Dima/Desktop/ЮФУ/ВПК 17/Щеглов/ВПК_Проект/VPK_Project/build/CMakeFiles/rebuild_cache.dir

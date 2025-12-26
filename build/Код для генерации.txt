@@ -1,0 +1,11 @@
+Запуск:
+# Перейдите в папку проекта
+cd "C:/Users/Dima/Desktop/ЮФУ/ВПК 17/Щеглов/ВПК_Проект/VPK_Project"
+___
+cd build
+
+# Генерация проекта (Windows)
+cmake ..
+
+# Сборка (Windows)
+cmake --build . --config Release
